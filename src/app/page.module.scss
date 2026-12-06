@@ -258,7 +258,7 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .featuredGrid {
+  .featuredGrid{
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -277,6 +277,7 @@
   }
 
   .featuredGrid,
+  
   .trustGrid {
     grid-template-columns: 1fr;
   }
@@ -326,11 +327,5 @@
   letter-spacing: 0.12em;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  width: 75vw;
-  margin: auto;
-}
+
 

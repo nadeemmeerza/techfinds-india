@@ -55,9 +55,10 @@
     float: left;
     &:hover {
       transform: scale(2);
+      transform-origin: left;
       cursor: pointer;
       z-index: 100;
-     
+     background-color: rgb(231, 229, 229);
       transition: all .5s ease-in ;
     }
   }
@@ -65,6 +66,11 @@
   :global(.guideMarkdownImage[alt*="right"]) {
     float: right;
     margin: 0.5rem 0 1rem 1.25rem;
+     &:hover {
+     
+      transform-origin: right;
+      
+    }
   }
 
   table {
@@ -125,6 +131,8 @@
       width: 100%;
       max-width: 100%;
       margin: 1rem 0;
+      transform: none !important;
+      transition: none !important;
     }
 
     table {

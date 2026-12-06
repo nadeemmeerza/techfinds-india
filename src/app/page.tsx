@@ -215,7 +215,7 @@ export default async function HomePage() {
           <div className="section-heading">
             <div>
               <span className="eyebrow">Learn before you buy</span>
-              <h2>Explore our guides</h2>
+              <h2>Explore our other guides</h2>
               <p>Practical advice to help you make informed decisions.</p>
             </div>
 
@@ -275,7 +275,7 @@ export default async function HomePage() {
           {latestProducts.length === 0 ? (
             <p>No products available yet.</p>
           ) : (
-            <div className={styles.grid}>
+            <div className={styles.featuredGrid}>
               {latestProducts.map((product) => (
                 <ProductListCard
                   key={product._id.toString()}
