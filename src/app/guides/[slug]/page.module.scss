@@ -1,16 +1,135 @@
+// ─── Tokens ───────────────────────────────────────────────
+$teal: #0f766e;
+$navy: #1e3a8a;
+$white: #fff;
+
+$bp-sm: 600px;
+$radius-sm: 12px;
+$radius-md: 16px;
+$radius-lg: 20px;
+$radius-xl: 24px;
+
+$table-stripe: #f9fbfa;
+$table-hover: #f0f6f2;
+
+$measure: 72ch; // ideal reading width (~65-75 characters per line)
+$header-offset: 90px; // fixed-header clearance for anchor links
+
+// ─── Mixins ───────────────────────────────────────────────
+@mixin sm {
+  @media (max-width: $bp-sm) {
+    @content;
+  }
+}
+
+@mixin fill {
+  position: absolute;
+  inset: 0;
+}
+
+@mixin glass-blur($blur: 1px) {
+  -webkit-backdrop-filter: blur($blur) saturate(160%);
+  backdrop-filter: blur($blur) saturate(160%);
+}
+
+// ─── Layout ───────────────────────────────────────────────
 .article {
   padding-block: 65px 90px;
 }
 
 .container {
-  width: min(760px, calc(100% - 40px));
+  width: min(1000px, calc(100% - 40px));
   margin-inline: auto;
+}
 
-  > h1 {
-    margin-top: 16px;
-    font-size: clamp(2.2rem, 5vw, 3.5rem);
+// ─── Cover (hero with glass panel) ────────────────────────
+.cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start; // glass panel at bottom; use center for middle
+  min-height: clamp(420px, 60vh, 560px);
+  margin-top: 16px;
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: $radius-xl;
+
+  // Tint overlay keeps text readable on any image
+  &::after {
+    content: "";
+    @include fill;
+    z-index: -1;
+    background: linear-gradient(135deg, rgba($teal, 0.12), rgba($navy, 0.16));
+  }
+
+  // Fallback when there's no cover image
+  &.noImage {
+    background: linear-gradient(135deg, $teal, $navy);
+  }
+
+  .coverImage {
+    @include fill;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit:cover;
+  }
+
+  .glass {
+    width: 100%;
+    padding: clamp(10px, 4vw, 20px);
+    border-radius: $radius-lg;
+    background: rgba(44, 9, 74, 0.418);
+    @include glass-blur;
+    border: 1px solid rgba($white, 0.28);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  }
+
+  .category {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba($white, 0.2);
+    border: 1px solid rgba($white, 0.3);
+  }
+
+  h2 {
+    margin: 16px 0 12px;
+    font-size: clamp(1.2rem, 3vw, 2.5rem);
     line-height: 1.15;
     letter-spacing: -0.05em;
+    color: $white;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .description {
+    max-width: 70ch;
+    margin: 0 0 20px;
+    line-height: 1.6;
+    color: rgba($white, 0.9);
+  }
+
+  .meta {
+    font-size: 0.9rem;
+    color: rgba($white, 0.75);
+  }
+}
+
+// ─── Shared article header pieces ─────────────────────────
+.coverImage {
+  width: 100%;
+  // margin: 2rem 0;
+
+  img {
+    display: block;
+    width: 100%;
+    max-height: 480px;
+    object-fit: cover;
+    border-radius: $radius-md;
   }
 }
 
@@ -36,104 +155,222 @@
   font-size: 0.9rem;
 }
 
+// ─── Article body (rendered markdown) ─────────────────────
 .articleBody {
-  padding-top: 35px;
-  font-size: 1.05rem;
-  line-height: 1.9;
+  padding-top: 40px;
+  font-size: clamp(1.0625rem, 0.4vw + 1rem, 1.1875rem); // 17px → 19px on large screens
+  line-height: 1.75;
+  color: var(--color-text);
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
 
-  :global(h1),
-  :global(h2),
-  :global(h3) {
-    margin-top: 35px;
-    margin-bottom: 14px;
-    line-height: 1.3;
-    letter-spacing: -0.03em;
+  // Keep text at a comfortable line length, centered in the container.
+  // Tables, code blocks and figures opt out below so they can use the full width.
+  > * {
+    max-width: $measure;
+    margin-inline: auto;
   }
 
-  :global(h2) {
-    font-size: 1.7rem;
+  > table,
+  > pre,
+  > figure,
+  > .wide {
+    max-width: none;
   }
 
-  :global(h3) {
-    font-size: 1.3rem;
+  // Headings
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    scroll-margin-top: $header-offset; // anchor links don't hide under the header
   }
 
-  :global(p),
-  :global(ul),
-  :global(ol) {
-    margin-bottom: 18px;
+  h2 {
+    margin-block: 56px 16px;
+    padding-top: 28px;
+    border-top: 1px solid var(--color-border);
+    font-size: 1.75rem;
+
+    // No divider right at the top of the body
+    &:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
   }
 
-  :global(ul),
-  :global(ol) {
-    padding-left: 25px;
+  h3 {
+    margin-block: 36px 12px;
+    font-size: 1.35rem;
   }
 
-  :global(li) {
-    margin-bottom: 8px;
+  h4 {
+    margin-block: 28px 8px;
+    font-size: 1.1rem;
   }
 
-  :global(strong) {
+  // Text
+  p,
+  ul,
+  ol,
+  blockquote {
+    margin-bottom: 1.25em;
+    text-wrap: pretty; // avoids one-word last lines
+  }
+
+  ul,
+  ol {
+    padding-left: 1.6em;
+
+    ul,
+    ol {
+      margin-block: 8px 0;
+    }
+  }
+
+  li {
+    margin-bottom: 0.5em;
+
+    &::marker {
+      color: var(--color-primary);
+    }
+  }
+
+  strong {
     color: var(--color-text);
+    font-weight: 700;
   }
 
-  :global(a) {
+  a {
     color: var(--color-primary);
     text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+
+    &:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
   }
 
-  :global(table) {
-  width: 100%;
-  border-collapse: collapse;
-  border-spacing: 0;
-  margin: 28px 0;
-  font-size: 0.92rem;
-  line-height: 1.5;
-  background: #ffffff;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-@media (max-width: 600px) {
-  :global(table) {
-    font-size: 0.82rem;
+  blockquote {
+    padding: 4px 0 4px 20px;
+    border-left: 4px solid var(--color-primary);
+    color: var(--color-muted);
+    font-style: italic;
   }
 
-  :global(th),
-  :global(td) {
-    padding: 10px;
+  hr {
+    margin-block: 48px;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  // Code
+  code {
+    padding: 0.15em 0.4em;
+    border-radius: 6px;
+    background: var(--color-surface);
+    font-size: 0.88em;
+  }
+
+  pre {
+    margin-block: 28px;
+    padding: 18px 20px;
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: $radius-sm;
+    background: var(--color-surface);
+    font-size: 0.9rem;
+    line-height: 1.6;
+
+    code {
+      padding: 0;
+      background: none;
+      font-size: inherit;
+    }
+  }
+
+  // Markdown images: float left by default, right when alt contains "right"
+  :global(.guideMarkdownImage) {
+    display: block;
+    float: left;
+    width: 48%;
+    max-width: 48%;
+    height: auto;
+    margin: 0.5rem 1.5rem 1rem 0;
+    border-radius: $radius-sm;
+
+    &[alt*="right"] {
+      float: right;
+      margin: 0.5rem 0 1rem 1.5rem;
+    }
+
+    @include sm {
+      float: none;
+      width: 100%;
+      max-width: 100%;
+      margin: 1rem 0;
+    }
+  }
+
+  // Tables
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    margin-block: 32px;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    background: var(--color-bg, #{$white});
+    border: 1px solid var(--color-border);
+    border-radius: $radius-sm;
+    overflow: hidden;
+
+    @include sm {
+      display: block;       // lets wide tables scroll sideways on phones
+      overflow-x: auto;
+      font-size: 0.82rem;
+    }
+  }
+
+  thead {
+    background: var(--color-surface);
+  }
+
+  th,
+  td {
+    padding: 14px 18px;
+    border: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+
+    @include sm {
+      padding: 10px;
+    }
+  }
+
+  th {
+    color: var(--color-text);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  td {
+    color: var(--color-muted);
+  }
+
+  tbody tr {
+    &:nth-child(even) { background: $table-stripe; }
+    &:hover { background: $table-hover; }
   }
 }
-
-:global(thead) {
-  background: var(--color-surface);
-}
-
-:global(th),
-:global(td) {
-  padding: 14px 16px;
-  border: 1px solid var(--color-border);
-  text-align: left;
-  vertical-align: top;
-}
-
-:global(th) {
-  color: var(--color-text);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-:global(td) {
-  color: var(--color-muted);
-}
-
-:global(tbody tr:nth-child(even)) {
-  background: #f9fbfa;
-}
-
-:global(tbody tr:hover) {
-  background: #f0f6f2;
-}
-}
-

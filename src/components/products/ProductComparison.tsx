@@ -1,4 +1,4 @@
-
+//src/components/products/ProductComparison.tsx
 import styles from "./ProductComparison.module.scss";
 
 type Product = {
@@ -58,7 +58,7 @@ export default function ProductComparison({
               {products.map((product) => (
                 <td key={product.name}>
                   <a
-                    href={product.amazonUrl}
+                    href={`/api/analytics/amazon-click?url=${encodeURIComponent(product.amazonUrl)}`}
                     target="_blank"
                     rel="sponsored nofollow noopener noreferrer"
                     className={styles.link}

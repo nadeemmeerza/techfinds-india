@@ -1,4 +1,6 @@
+//src/components/products/ProductCard.tsx
 
+import Link from "next/link";
 import styles from "./ProductCard.module.scss";
 
 type ProductCardProps = {
@@ -11,6 +13,8 @@ type ProductCardProps = {
   cons?: string[];
   amazonUrl: string;
   badge?: string;
+  slug: string;
+  hasReview: boolean;
 };
 
 export default function ProductCard({
@@ -23,16 +27,19 @@ export default function ProductCard({
   cons = [],
   amazonUrl,
   badge,
+  slug,
+  hasReview,
 }: ProductCardProps) {
+
+  const amazonTrackingUrl = slug
+  ? `/api/analytics/amazon-click/${slug}`
+  : `/api/analytics/amazon-click?url=${encodeURIComponent(amazonUrl)}`;
+
   return (
     <section className={styles.card}>
       <div className={styles.imageWrapper}>
         {imageSrc ? (
-          <img
-            src={imageSrc}
-            alt={imageAlt || name}
-            className={styles.image}
-          />
+          <img src={imageSrc} alt={imageAlt || name} className={styles.image} />
         ) : (
           <div className={styles.imagePlaceholder}>
             <span>Product image</span>
@@ -77,14 +84,22 @@ export default function ProductCard({
         )}
 
         <a
-          href={amazonUrl}
+          // href={`/api/analytics/amazon-click/${slug}`}
+          href={amazonTrackingUrl}
           target="_blank"
           rel="sponsored nofollow noopener noreferrer"
           className={styles.button}
         >
-          View on Amazon
+          Buy on Amazon ↗
           <span aria-hidden="true">↗</span>
         </a>
+        <div>
+          {hasReview && (
+            <Link href={`/reviews/${slug}`} className={styles.reviewLink}>
+              👉 Read Product Review
+            </Link>
+          )}
+        </div>
 
         <p className={styles.disclosure}>
           Affiliate link. We may earn a commission from qualifying purchases.

@@ -1,0 +1,27 @@
+
+.wrapper {
+  width: 100%;
+}
+
+.toggle {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #b96a11;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    color: #245c3d;
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #39815b;
+    outline-offset: 4px;
+    border-radius: 3px;
+  }
+}

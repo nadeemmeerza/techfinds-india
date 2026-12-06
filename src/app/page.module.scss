@@ -1,5 +1,6 @@
 /* src/app/page.module.scss */
 
+
 .hero {
   padding-block: 76px;
   background:
@@ -52,6 +53,10 @@
   padding: 0 20px;
   border-radius: var(--radius-sm);
   font-weight: 700;
+  
+  &:hover {
+    border-color: var(--color-primary-dark);
+  }
 }
 
 .primaryButton {
@@ -75,8 +80,10 @@
   place-items: center;
   overflow: hidden;
   border-radius: 28px;
-  background: linear-gradient(145deg, #173e32, #236c53);
-  color: white;
+  background: white;
+  color: #236c53;
+  // background: linear-gradient(145deg, #173e32, #236c53);
+  // color: white;
 }
 
 .visualContent {
@@ -84,7 +91,7 @@
   text-align: center;
 
   > p {
-    color: #c9e6d8;
+    color: #a48119;
     font-size: 0.85rem;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -103,24 +110,26 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
   margin-top: 28px;
+  
 }
 
 .gadget {
   display: grid;
-  min-height: 100px;
+  min-height: 120px;
   place-items: center;
-  padding: 12px 5px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  // padding: 12px 5px;
+  // border: 1px solid rgb(55, 255, 55);
   border-radius: 15px;
-  background: rgba(255, 255, 255, 0.1);
+  // background: rgba(255, 255, 255, 0.1);
 
   span:first-child {
     font-size: 2rem;
+    
   }
 
   span:last-child {
     margin-top: 5px;
-    color: #e1f0e8;
+    // color: #e1f0e8;
     font-size: 0.75rem;
   }
 }
@@ -165,6 +174,8 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
+  // background-color: #816a39;
+  padding: 0px 65px 0px;
 }
 
 .articleCard {
@@ -180,11 +191,12 @@
   place-items: center;
   background: var(--color-surface);
   font-size: 3.5rem;
+  
 }
 
 .articleContent {
   padding: 20px;
-
+  
   > span {
     color: var(--color-primary);
     font-size: 0.75rem;
@@ -214,6 +226,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 30px;
+  width: 75vw;
 
   h3 {
     margin-top: 10px;
@@ -268,3 +281,56 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+.latestGuideHeading {
+  margin-bottom: 2px;
+  border-left:4px solid #a48119 ;
+  padding-left:10px;
+
+  h2 {
+    margin: 2px 0 10px;
+    color: #045731;
+    // font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 500;
+    letter-spacing: 0.045em;
+    line-height: 1.12;
+    // font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif
+  }
+
+  h3 {
+    margin: 0 0 12px;
+    color: #816a39;
+    font-size: clamp(1.25rem, 3vw, 1.7rem);
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  p {
+    max-width: 700px;
+    color: #a48119;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+}
+
+.latestGuideLabel {
+  display: inline-block;
+  padding: 7px 13px;
+  border: 1px solid #d6e9da;
+  border-radius: 999px;
+  background: #edf6ef;
+  color: #34764e;
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  width: 75vw;
+  margin: auto;
+}
+

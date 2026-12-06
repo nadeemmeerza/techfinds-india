@@ -33,6 +33,7 @@ export default function Footer() {
           <Link href="/affiliate-disclosure">
             Affiliate Disclosure
           </Link>
+          <Link href="/disclaimer">Disclaimer</Link>
           <Link href="/privacy-policy">Privacy Policy</Link>
         </div>
 

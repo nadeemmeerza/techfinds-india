@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
-import "./globals.scss";
 
-// import Footer from "@/components/layout/Footer";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import "./globals.scss";
+import SiteLayout from "@/components/layout/SiteLayout";
+
+import { IBM_Plex_Sans } from "next/font/google";
+import PageViewTracker from "@/components/analytics/PageViewTracker";
+
+const ibmPlexSans = IBM_Plex_Sans({
+  variable: "--font-ibm-plex-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://techfindsindia.com"),
@@ -45,10 +53,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en-IN">
-      <body>
-        <Header />
-        <main>{children}</main>
-        <Footer />
+      <body className={`${ibmPlexSans.variable} ${ibmPlexSans.className}`}>
+        <PageViewTracker />
+        <SiteLayout>{children}</SiteLayout>
       </body>
     </html>
   );

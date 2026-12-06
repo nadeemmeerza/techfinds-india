@@ -1,33 +1,42 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { guides } from "@/data/guides";
+import connectDB from "@/lib/mongodb";
+import Guide from "@/models/Guide";
 import styles from "./page.module.scss";
+
+import GuideContentRenderer from "@/components/guides/GuideContentRenderer";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return guides.map((guide) => ({
-    slug: guide.slug,
-  }));
-}
+async function getPublishedGuide(slug: string) {
+  await connectDB();
 
-export const dynamicParams = false;
+  return (
+    Guide.findOne({
+      slug,
+      status: "published",
+      publishedAt: { $ne: null },
+    })
+      // Article images now come directly from Markdown content.
+      .select(
+        "title slug description category readTime coverImage content seo publishedAt",
+      )
+      .lean()
+  );
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+  const guide = await getPublishedGuide(slug);
 
-  const guide = guides.find((item) => item.slug === slug);
-
-  if (!guide) {
-    return {};
-  }
+  if (!guide) return {};
 
   return {
-    title: `${guide.title} | TechFinds India`,
-    description: guide.description,
+    title: guide.seo?.metaTitle || `${guide.title} | TechFinds India`,
+    description: guide.seo?.metaDescription || guide.description,
     alternates: {
       canonical: `/guides/${guide.slug}`,
     },
@@ -36,30 +45,42 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function GuidePage({ params }: Props) {
   const { slug } = await params;
+  const guide = await getPublishedGuide(slug);
 
-  const guide = guides.find((item) => item.slug === slug);
-
-  if (!guide) {
-    notFound();
-  }
-
-  const { default: Article } = await import(`@/content/guides/${slug}.mdx`);
+  if (!guide) notFound();
 
   return (
     <article className={styles.article}>
       <div className={styles.container}>
-        <span className={styles.category}>{guide.category} Guide</span>
+         <span className={styles.category}>{guide.category} Guide</span>
+        <div
+          className={`${styles.cover} ${!guide.coverImage?.url ? styles.noImage : ""}`}
+        >
+          {guide.coverImage?.url && (
+            <img
+              className={styles.coverImage}
+              src={guide.coverImage.url}
+              alt={guide.coverImage.altText || guide.title}
+            />
+          )}
 
-        <h1>{guide.title}</h1>
+          <div className={styles.glass}>
+           
 
-        <p className={styles.description}>{guide.description}</p>
+            <h2>{guide.title}</h2>
 
-        <div className={styles.meta}>
-          TechFinds India Editorial Team · {guide.readTime}
+            <p className={styles.description}>{guide.description}</p>
+
+           
+          </div>
         </div>
 
+         <div className={styles.meta}>
+              TechFinds India Editorial Team · {guide.readTime}
+            </div>
+
         <div className={styles.articleBody}>
-          <Article />
+          <GuideContentRenderer content={guide.content} />
         </div>
       </div>
     </article>

@@ -1,21 +1,27 @@
 // src/components/layout/Header.tsx
-
+"use client";
 import Link from "next/link";
 import styles from "./Header.module.scss";
+import { useState } from "react";
 
 const navigation = [
   { label: "Home", href: "/" },
-  { label: "Reviews", href: "/reviews" },
+  { label: "Products", href: "/products" },
   { label: "Buying Guides", href: "/guides" },
-  { label: "Comparisons", href: "/comparisons" },
-  { label: "About", href: "/about" },
+    { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export default function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className={styles.header}>
       <div className={`container ${styles.inner}`}>
-        <Link href="/" className={styles.logo} aria-label="TechFinds India home">
+        <Link
+          href="/"
+          className={styles.logo}
+          aria-label="TechFinds India home"
+        >
           <span className={styles.logoIcon}>T</span>
           <span>
             TechFinds<span className={styles.logoAccent}> India</span>
@@ -34,21 +40,34 @@ export default function Header() {
           Explore Guides
         </Link>
 
-        <details className={styles.mobileMenu}>
-          <summary aria-label="Open navigation menu">
+        <div className={styles.mobileMenu}>
+          <button
+            type="button"
+            aria-label={
+              menuOpen ? "Close navigation menu" : "Open navigation menu"
+            }
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
             <span />
             <span />
             <span />
-          </summary>
+          </button>
 
-          <nav aria-label="Mobile navigation">
-            {navigation.map((item) => (
-              <Link key={item.href} href={item.href}>
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </details>
+          {menuOpen && (
+            <nav aria-label="Mobile navigation">
+              {navigation.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          )}
+        </div>
       </div>
     </header>
   );

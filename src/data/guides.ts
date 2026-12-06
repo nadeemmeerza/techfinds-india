@@ -1,4 +1,4 @@
-
+//src/data/guides.ts
 export type Guide = {
   slug: string;
   title: string;

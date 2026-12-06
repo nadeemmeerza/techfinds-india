@@ -1,5 +1,7 @@
 /* src/app/globals.scss */
 
+
+
 :root {
   --color-primary: #176b55;
   --color-primary-dark: #10513f;
@@ -9,7 +11,7 @@
   --color-surface: #f4f7f5;
   --color-border: #e4eae6;
 
-  --font-body: Arial, Helvetica, sans-serif;
+  --font-body: var(--font-ibm-plex-sans), sans-serif;
 
   --container-width: 1160px;
   --radius-sm: 8px;
@@ -31,6 +33,7 @@ body {
   background: var(--color-background);
   color: var(--color-text);
   font-family: var(--font-body);
+ 
   line-height: 1.6;
 }
 

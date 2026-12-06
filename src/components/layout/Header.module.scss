@@ -14,7 +14,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 28px;
+  gap: 12px;
+  min-width: 0;
 }
 
 .logo {
@@ -25,6 +26,8 @@
   font-weight: 800;
   letter-spacing: -0.05em;
   white-space: nowrap;
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .logoIcon {
@@ -71,19 +74,21 @@
   }
 }
 
-.mobileMenu {
-  display: none;
 
-  summary {
+.mobileMenu {
+  
+  display: none;
+  flex-shrink: 0;
+  margin-left: auto;
+
+  button {
     display: flex;
     flex-direction: column;
     gap: 5px;
+    padding: 8px;
+    border: 0;
+    background: transparent;
     cursor: pointer;
-    list-style: none;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
 
     span {
       width: 23px;
@@ -115,6 +120,7 @@
     }
   }
 }
+
 
 @media (max-width: 850px) {
   .desktopNav,

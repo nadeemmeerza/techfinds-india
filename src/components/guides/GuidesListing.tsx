@@ -4,12 +4,32 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 
-import { guides } from "@/data/guides";
 import styles from "./GuidesListing.module.scss";
 
 const PAGE_SIZE = 6;
 
-export default function GuidesListing() {
+interface cardImageSchema {
+  url : string,
+  altText: string,
+}
+
+interface Guide {
+  title: string;
+  slug: string;
+  description: string;
+  category: string;
+  cardImage: cardImageSchema;
+  readTime: string;
+
+  featured: boolean;
+  icon: string;
+}
+
+interface GuidesListingProps {
+  guides: Guide[];
+}
+
+export default function GuidesListing({ guides }: GuidesListingProps) {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
@@ -33,15 +53,14 @@ export default function GuidesListing() {
 
       return matchesSearch && matchesCategory;
     });
-  }, [search, selectedCategory]);
+  }, [guides, search, selectedCategory]);
 
   const totalPages = Math.ceil(filteredGuides.length / PAGE_SIZE);
-
   const startIndex = (currentPage - 1) * PAGE_SIZE;
 
   const visibleGuides = filteredGuides.slice(
     startIndex,
-    startIndex + PAGE_SIZE
+    startIndex + PAGE_SIZE,
   );
 
   function handleSearch(value: string) {
@@ -59,6 +78,7 @@ export default function GuidesListing() {
       <div className={styles.container}>
         <header className={styles.header}>
           <span className={styles.eyebrow}>TECHFIND INDIA GUIDES</span>
+          
           <h1>Buying Guides & Tech Advice</h1>
           <p>
             Practical advice to help you choose the right technology
@@ -112,9 +132,18 @@ export default function GuidesListing() {
                     {guide.readTime}
                   </span>
                 </div>
+                <div>
+                  {guide?.cardImage? (
+          <img
+            src={guide.cardImage.url}
+            alt={guide.cardImage?.altText || "image"}
+          />
+        ) : (
+          <div className={styles.placeholder}>Product image</div>
+        )}
+                </div>
 
                 <h2>{guide.title}</h2>
-
                 <p>{guide.description}</p>
 
                 <Link
