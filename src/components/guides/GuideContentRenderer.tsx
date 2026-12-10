@@ -3,11 +3,11 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 
+import { isValidElement, type ReactNode } from "react";
+
 import ProductCard from "@/components/products/ProductCard";
 import ProductComparison from "@/components/products/ProductComparison";
 import styles from "./GuideContentRenderer.module.scss";
-
-import { isValidElement, type ReactNode } from "react";
 
 function isAmazonUrl(value: unknown): value is string {
   if (typeof value !== "string") return false;
@@ -17,9 +17,13 @@ function isAmazonUrl(value: unknown): value is string {
 
     return (
       url.protocol === "https:" &&
-      ["amazon.in", "www.amazon.in", "amzn.in", "amzn.to"].includes(
-        url.hostname,
-      )
+      [
+        "amazon.in",
+        "www.amazon.in",
+        "amzn.in",
+        "amzn.to",
+        "link.amazon",
+      ].includes(url.hostname)
     );
   } catch {
     return false;
@@ -49,8 +53,7 @@ function renderProductBlock(language: string, content: string) {
     if (
       typeof data.name !== "string" ||
       typeof data.category !== "string" ||
-      typeof data.description !== "string" ||
-      !isAmazonUrl(data.amazonUrl)
+      typeof data.description !== "string"
     ) {
       return <p>Invalid product recommendation.</p>;
     }
@@ -60,22 +63,28 @@ function renderProductBlock(language: string, content: string) {
         name={data.name}
         category={data.category}
         description={data.description}
+        imageSrc={data.imageSrc}
+        imageAlt={data.imageAlt}
         badge={typeof data.badge === "string" ? data.badge : undefined}
         pros={
           Array.isArray(data.pros)
             ? data.pros.filter(
-                (item: unknown): item is string => typeof item === "string",
+                (item: unknown): item is string =>
+                  typeof item === "string",
               )
             : []
         }
         cons={
           Array.isArray(data.cons)
             ? data.cons.filter(
-                (item: unknown): item is string => typeof item === "string",
+                (item: unknown): item is string =>
+                  typeof item === "string",
               )
             : []
         }
-        amazonUrl={data.amazonUrl}
+        amazonUrl={
+          isAmazonUrl(data.amazonUrl) ? data.amazonUrl : undefined
+        }
         slug=""
         hasReview={false}
       />
@@ -93,8 +102,7 @@ function renderProductBlock(language: string, content: string) {
     }
 
     const validProducts = data.products.filter(
-      (product: any) =>
-        typeof product.name === "string" && isAmazonUrl(product.amazonUrl),
+      (product: any) => typeof product.name === "string",
     );
 
     const validFeatures = data.features.filter(
@@ -102,7 +110,9 @@ function renderProductBlock(language: string, content: string) {
         typeof feature.label === "string" &&
         Array.isArray(feature.values) &&
         feature.values.length === validProducts.length &&
-        feature.values.every((value: unknown) => typeof value === "string"),
+        feature.values.every(
+          (value: unknown) => typeof value === "string",
+        ),
     );
 
     if (validProducts.length !== data.products.length) {
@@ -132,11 +142,11 @@ export default function GuideContentRenderer({
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw]}
         components={{
-          // Track Amazon links in Markdown content.
           a({ href, children, ...props }) {
             if (isAmazonUrl(href)) {
               return (
                 <a
+                  {...props}
                   href={getAmazonTrackingUrl(href)}
                   target="_blank"
                   rel="sponsored nofollow noopener noreferrer"
@@ -153,7 +163,6 @@ export default function GuideContentRenderer({
             );
           },
 
-          // Render standard Markdown images with responsive styling.
           img({ src, alt }) {
             if (!src) return null;
 
@@ -167,7 +176,6 @@ export default function GuideContentRenderer({
             );
           },
 
-          // Render custom product blocks.
           pre({ children }) {
             if (
               isValidElement<{
@@ -178,7 +186,9 @@ export default function GuideContentRenderer({
               const className = children.props.className || "";
               const language = /language-([a-z-]+)/.exec(className)?.[1];
 
-              const blockContent = String(children.props.children ?? "");
+              const blockContent = String(
+                children.props.children ?? "",
+              );
 
               if (
                 language === "product-card" ||

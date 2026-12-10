@@ -36,6 +36,7 @@ export async function GET(
       "www.amazon.in",
       "amzn.to",
       "amzn.in",
+      "link.amazon",
     ];
 
     if (

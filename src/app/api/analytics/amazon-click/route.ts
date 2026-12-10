@@ -10,6 +10,7 @@ const ALLOWED_HOSTS = [
   "www.amazon.in",
   "amzn.in",
   "amzn.to",
+  "link.amazon",
 ];
 
 export async function GET(request: NextRequest) {

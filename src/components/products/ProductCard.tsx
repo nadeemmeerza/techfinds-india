@@ -90,7 +90,7 @@ export default function ProductCard({
           rel="sponsored nofollow noopener noreferrer"
           className={styles.button}
         >
-          Buy on Amazon ↗
+          Buy on Amazon
           <span aria-hidden="true">↗</span>
         </a>
         <div>
