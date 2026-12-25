@@ -1,4 +1,4 @@
-//src/components/products/ProductComparison.tsx
+import AffiliateLink from "@/components/affiliate/AffiliateLink";
 import styles from "./ProductComparison.module.scss";
 
 type Product = {
@@ -23,7 +23,7 @@ export default function ProductComparison({
   features,
 }: ProductComparisonProps) {
   const validFeatures = features.filter(
-    (feature) => feature.values.length === products.length
+    (feature) => feature.values.length === products.length,
   );
 
   return (
@@ -48,23 +48,24 @@ export default function ProductComparison({
               <tr key={feature.label}>
                 <th scope="row">{feature.label}</th>
                 {feature.values.map((value, index) => (
-                  <td key={`${feature.label}-${index}`}>{value}</td>
+                  <td key={`${feature.label}-${index}`}>
+                    {value}
+                  </td>
                 ))}
               </tr>
             ))}
 
             <tr>
               <th scope="row">Check product</th>
+
               {products.map((product) => (
                 <td key={product.name}>
-                  <a
-                    href={`/api/analytics/amazon-click?url=${encodeURIComponent(product.amazonUrl)}`}
-                    target="_blank"
-                    rel="sponsored nofollow noopener noreferrer"
+                  <AffiliateLink
+                    href={product.amazonUrl}
                     className={styles.link}
                   >
                     View on Amazon ↗
-                  </a>
+                  </AffiliateLink>
                 </td>
               ))}
             </tr>
@@ -73,8 +74,8 @@ export default function ProductComparison({
       </div>
 
       <p className={styles.disclosure}>
-        We may earn a commission from qualifying purchases made through
-        these affiliate links.
+        We may earn a commission from qualifying purchases made
+        through these affiliate links.
       </p>
     </section>
   );

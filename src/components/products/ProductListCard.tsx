@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AffiliateLink from "@/components/affiliate/AffiliateLink";
 
 import styles from "./ProductListCard.module.scss";
 
@@ -19,6 +20,7 @@ type ProductListCardProps = {
 export default function ProductListCard({
   name,
   slug,
+  amazonUrl,
   description,
   cardImage,
   featured = false,
@@ -34,24 +36,30 @@ export default function ProductListCard({
           aria-label={`View ${name}`}
         >
           {imageUrl ? (
-            <img src={imageUrl} alt={cardImage?.altText || name} />
+            <img
+              src={imageUrl}
+              alt={cardImage?.altText || name}
+            />
           ) : (
-            <div className={styles.placeholder}>Product image</div>
+            <div className={styles.placeholder}>
+              Product image
+            </div>
           )}
         </Link>
 
-        <a
-          href={`/api/analytics/amazon-click/${slug}`}
-          target="_blank"
-          rel="sponsored nofollow noopener noreferrer"
+        <AffiliateLink
+          href={amazonUrl}
+          productSlug={slug}
           className={styles.amazonButton}
         >
           👉 Buy on Amazon
-        </a>
+        </AffiliateLink>
       </div>
 
       <div className={styles.content}>
-        {featured && <span className={styles.badge}>Featured</span>}
+        {featured && (
+          <span className={styles.badge}>Featured</span>
+        )}
 
         <h2>
           <Link href={`/products/${slug}`}>{name}</Link>

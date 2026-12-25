@@ -87,3 +87,55 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+
+export async function POST(request: NextRequest) {
+  try {
+    const origin = request.headers.get("origin");
+
+    if (origin && origin !== request.nextUrl.origin) {
+      return NextResponse.json(
+        { error: "Invalid request origin" },
+        { status: 403 },
+      );
+    }
+
+    const body = await request.json();
+
+    const rawPath =
+      typeof body.path === "string" ? body.path : "";
+
+    const path =
+      rawPath.startsWith("/") &&
+      !rawPath.startsWith("//") &&
+      !rawPath.startsWith("/admin") &&
+      !rawPath.startsWith("/api")
+        ? rawPath.slice(0, 500)
+        : "/unknown";
+
+    const productSlug =
+      typeof body.productSlug === "string" &&
+      body.productSlug.length <= 200
+        ? body.productSlug.trim()
+        : "";
+
+    await connectDB();
+
+    await Analytics.create({
+      eventType: "amazon_click",
+      path,
+      productSlug,
+    });
+
+    return NextResponse.json(
+      { success: true },
+      { status: 202 },
+    );
+  } catch (error) {
+    console.error("Amazon click analytics error:", error);
+
+    return NextResponse.json(
+      { error: "Unable to record affiliate click" },
+      { status: 500 },
+    );
+  }
+}

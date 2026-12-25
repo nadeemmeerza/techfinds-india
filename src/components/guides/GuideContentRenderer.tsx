@@ -1,4 +1,3 @@
-
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
@@ -8,6 +7,7 @@ import { isValidElement, type ReactNode } from "react";
 import ProductCard from "@/components/products/ProductCard";
 import ProductComparison from "@/components/products/ProductComparison";
 import styles from "./GuideContentRenderer.module.scss";
+import AffiliateLink from "../affiliate/AffiliateLink";
 
 function isAmazonUrl(value: unknown): value is string {
   if (typeof value !== "string") return false;
@@ -28,10 +28,6 @@ function isAmazonUrl(value: unknown): value is string {
   } catch {
     return false;
   }
-}
-
-function getAmazonTrackingUrl(url: string) {
-  return `/api/analytics/amazon-click?url=${encodeURIComponent(url)}`;
 }
 
 function parseJson(value: string) {
@@ -69,22 +65,18 @@ function renderProductBlock(language: string, content: string) {
         pros={
           Array.isArray(data.pros)
             ? data.pros.filter(
-                (item: unknown): item is string =>
-                  typeof item === "string",
+                (item: unknown): item is string => typeof item === "string",
               )
             : []
         }
         cons={
           Array.isArray(data.cons)
             ? data.cons.filter(
-                (item: unknown): item is string =>
-                  typeof item === "string",
+                (item: unknown): item is string => typeof item === "string",
               )
             : []
         }
-        amazonUrl={
-          isAmazonUrl(data.amazonUrl) ? data.amazonUrl : undefined
-        }
+        amazonUrl={isAmazonUrl(data.amazonUrl) ? data.amazonUrl : undefined}
         slug=""
         hasReview={false}
       />
@@ -102,7 +94,8 @@ function renderProductBlock(language: string, content: string) {
     }
 
     const validProducts = data.products.filter(
-      (product: any) => typeof product.name === "string",
+      (product: any) =>
+        typeof product.name === "string" && isAmazonUrl(product.amazonUrl),
     );
 
     const validFeatures = data.features.filter(
@@ -110,9 +103,7 @@ function renderProductBlock(language: string, content: string) {
         typeof feature.label === "string" &&
         Array.isArray(feature.values) &&
         feature.values.length === validProducts.length &&
-        feature.values.every(
-          (value: unknown) => typeof value === "string",
-        ),
+        feature.values.every((value: unknown) => typeof value === "string"),
     );
 
     if (validProducts.length !== data.products.length) {
@@ -131,11 +122,7 @@ function renderProductBlock(language: string, content: string) {
   return null;
 }
 
-export default function GuideContentRenderer({
-  content,
-}: {
-  content: string;
-}) {
+export default function GuideContentRenderer({ content }: { content: string }) {
   return (
     <div className={styles.content}>
       <ReactMarkdown
@@ -145,14 +132,9 @@ export default function GuideContentRenderer({
           a({ href, children, ...props }) {
             if (isAmazonUrl(href)) {
               return (
-                <a
-                  {...props}
-                  href={getAmazonTrackingUrl(href)}
-                  target="_blank"
-                  rel="sponsored nofollow noopener noreferrer"
-                >
+                <AffiliateLink {...props} href={href}>
                   {children}
-                </a>
+                </AffiliateLink>
               );
             }
 
@@ -186,9 +168,7 @@ export default function GuideContentRenderer({
               const className = children.props.className || "";
               const language = /language-([a-z-]+)/.exec(className)?.[1];
 
-              const blockContent = String(
-                children.props.children ?? "",
-              );
+              const blockContent = String(children.props.children ?? "");
 
               if (
                 language === "product-card" ||
